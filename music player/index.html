@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Music Player</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="music-player">
+
+        <nav>
+
+            <div class="circle">
+                <i class="fa-solid fa-angle-left"></i>
+            </div>
+
+            <div class="circle">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+
+        </nav>
+
+        <img src="media/mp1.jpg" class="song-img">
+
+        <h1>What Makes You Beautiful</h1>
+
+        <p>One Direction</p>
+
+        <audio id="song"></audio>
+
+        <input type="range" value="0" id="progress">
+
+        <div class="time">
+
+            <span id="current">0:00</span>
+
+            <span id="duration">0:00</span>
+
+        </div>
+
+        <div class="volume-control">
+
+            <i class="fa-solid fa-volume-high"></i>
+
+            <input type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="1"
+            id="volume">
+
+        </div>
+
+        <div class="controls">
+
+            <div onclick="prevSong()">
+                <i class="fa-solid fa-backward"></i>
+            </div>
+
+            <div onclick="playPause()">
+                <i class="fa-solid fa-play" id="ctrlIcon"></i>
+            </div>
+
+            <div onclick="nextSong()">
+                <i class="fa-solid fa-forward"></i>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let progress = document.getElementById("progress");
+
+let song = document.getElementById("song");
+
+let ctrlIcon = document.getElementById("ctrlIcon");
+
+let current = document.getElementById("current");
+
+let duration = document.getElementById("duration");
+
+let volume = document.getElementById("volume");
+
+let title = document.querySelector("h1");
+
+let artist = document.querySelector("p");
+
+let songImg = document.querySelector(".song-img");
+
+let songs = [
+
+{
+    title: "What Makes You Beautiful",
+    artist: "One Direction",
+    src: "media/song1.mp3",
+    img: "media/mp1.jpg"
+},
+
+{
+    title: "Night Changes",
+    artist: "One Direction",
+    src: "media/song2.mp3",
+    img: "media/mp2.jpg"
+},
+
+{
+    title: "Perfect",
+    artist: "One Direction",
+    src: "media/song3.mp3",
+    img: "media/mp3.jpg"
+}
+
+];
+
+
+
+let songIndex = 0;
+
+function loadSong(index){
+
+    song.src = songs[index].src;
+
+    title.innerHTML = songs[index].title;
+
+    artist.innerHTML = songs[index].artist;
+
+    songImg.src = songs[index].img;
+    
+}
+
+loadSong(songIndex);
+
+song.onloadedmetadata = function(){
+
+    progress.max = song.duration;
+
+    progress.value = song.currentTime;
+}
+
+function playPause(){
+
+    if(ctrlIcon.classList.contains("fa-pause")){
+
+        song.pause();
+
+        ctrlIcon.classList.remove("fa-pause");
+
+        ctrlIcon.classList.add("fa-play");
+
+        songImg.classList.remove("play");
+
+    }
+
+    else{
+
+        song.play();
+
+        ctrlIcon.classList.remove("fa-play");
+
+        ctrlIcon.classList.add("fa-pause");
+
+        songImg.classList.add("play");
+    }
+}
+
+function nextSong(){
+
+    songIndex++;
+
+    if(songIndex >= songs.length){
+
+        songIndex = 0;
+    }
+
+    loadSong(songIndex);
+
+    song.play();
+
+    ctrlIcon.classList.remove("fa-play");
+
+    ctrlIcon.classList.add("fa-pause");
+
+    songImg.classList.add("play");
+}
+
+function prevSong(){
+
+    songIndex--;
+
+    if(songIndex < 0){
+
+        songIndex = songs.length - 1;
+    }
+
+    loadSong(songIndex);
+
+    song.play();
+
+    ctrlIcon.classList.remove("fa-play");
+
+    ctrlIcon.classList.add("fa-pause");
+
+    songImg.classList.add("play");
+}
+
+song.addEventListener("ended", () => {
+
+    nextSong();
+
+});
+
+setInterval(() => {
+
+    progress.value = song.currentTime;
+
+}, 500);
+
+progress.onchange = function(){
+
+    song.currentTime = progress.value;
+
+    song.play();
+
+    ctrlIcon.classList.remove("fa-play");
+
+    ctrlIcon.classList.add("fa-pause");
+
+    songImg.classList.add("play");
+}
+
+song.addEventListener("timeupdate", () => {
+
+    let currentMin = Math.floor(song.currentTime / 60);
+
+    let currentSec = Math.floor(song.currentTime % 60);
+
+    let durationMin = Math.floor(song.duration / 60);
+
+    let durationSec = Math.floor(song.duration % 60);
+
+    if(currentSec < 10){
+        currentSec = "0" + currentSec;
+    }
+
+    if(durationSec < 10){
+        durationSec = "0" + durationSec;
+    }
+
+    current.innerHTML = `${currentMin}:${currentSec}`;
+
+    duration.innerHTML = `${durationMin}:${durationSec}`;
+});
+
+volume.oninput = function(){
+
+    song.volume = volume.value;
+}
+
+</script>
+
+</body>
+</html>
